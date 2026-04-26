@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>感知偏好評估問卷 - 香港催眠訓練學院</title>
+    <style>
+        :root {
+            --primary-blue: #1d3557;
+            --ice-blue: #f0f7ff;
+            --accent-gold: #c5a059;
+            --soft-blue: #e3f2fd;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            margin: 0; padding: 0;
+            font-family: 'PingFang HK', 'Microsoft JhengHei', sans-serif;
+            /* 使用 CSS 漸變模擬水彩美感背景 */
+            background: linear-gradient(135deg, #ffffff 0%, #f0f7ff 50%, #e3f2fd 100%);
+            background-attachment: fixed;
+            color: #333;
+            overflow-x: hidden;
+            scroll-snap-type: y mandatory;
+        }
+
+        /* 頂部固定進度條 */
+        .progress-fixed {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 12px 0;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            z-index: 1000;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .bar-container {
+            width: 80%; max-width: 400px;
+            height: 8px; background: #eee;
+            margin: 8px auto 0; border-radius: 4px; overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%; background: linear-gradient(90deg, var(--accent-gold), var(--primary-blue));
+            width: 0%; transition: 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* 頁首封面 */
+        .hero-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 40px;
+            scroll-snap-align: start;
+        }
+
+        .logo-box {
+            width: 250px;
+            height: 250px;
+            margin-bottom: 20px;
+            background-color: white;
+            border-radius: 50%;
+            padding: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-box img {
+            width: 100%;
+            height: auto;
+            border-radius: 50%;
+        }
+
+        .main-title {
+            font-size: 2.8em;
+            margin: 10px 0;
+            color: var(--primary-blue);
+            letter-spacing: 2px;
+        }
+
+        /* 題目頁面 - 每次只顯示一題 */
+        .question-page {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            scroll-snap-align: start;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            width: 100%;
+            max-width: 750px;
+            padding: 50px;
+            border-radius: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.8);
+            backdrop-filter: blur(5px);
+        }
+
+        .q-text {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #111;
+            margin-bottom: 35px;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .opt-btn {
+            display: flex;
+            align-items: center;
+            padding: 20px 25px;
+            background: #fff;
+            border: 2px solid #edf2f7;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.15em;
+        }
+
+        .opt-btn:hover {
+            border-color: var(--primary-blue);
+            background: var(--ice-blue);
+            transform: translateX(8px);
+        }
+
+        .opt-btn input {
+            width: 22px; height: 22px; margin-right: 18px;
+        }
+
+        /* 底部按鈕 - 專業金邊 */
+        .footer-page {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            scroll-snap-align: start;
+        }
+
+        .submit-btn {
+            background: var(--primary-blue);
+            color: white;
+            padding: 22px 65px;
+            border: 4px solid var(--accent-gold);
+            border-radius: 100px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 15px 30px rgba(29, 53, 87, 0.4);
+            transition: 0.3s;
+        }
+
+        .submit-btn:disabled {
+            background: #cbd5e1;
+            border-color: #94a3b8;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #resultArea { display: none; padding: 100px 20px; text-align: center; background: white; min-height: 100vh; }
+    </style>
+</head>
+<body>
+
+<div class="progress-fixed">
+    問卷進度：<span id="current-p">0</span> / 30
+    <div class="bar-container"><div class="bar-fill" id="fill-p"></div></div>
+</div>
+
+<section class="hero-section">
+    <div class="logo-box">
+        <img src="Untitled design (2).jpg" alt="HTA Logo" onerror="this.src='https://hypnosistrainingacademyhk.github.io/S.P.T./Untitled%20design%20(2).jpg'">
+    </div>
+    <h1 class="main-title">香港催眠訓練學院</h1>
+    <h2 style="font-weight: 500; color: #444; font-size: 1.8em;">感知偏好評估問卷</h2>
+    <p style="color: #666; margin-top: 20px; font-size: 1.1em;">請放鬆心情，根據您的直覺完成 30 題生活化評估。</p>
+    <div style="margin-top: 50px; color: var(--accent-gold); font-weight: bold; font-size: 1.2em;">向下捲動開始作答 ▽</div>
+</section>
+
+<form id="quizForm">
+    <div id="quizContent"></div>
+    
+    <section class="footer-page">
+        <button type="button" id="goBtn" class="submit-btn" onclick="showResult()" disabled>查看我的感知藍圖 Submit Assessment</button>
+    </section>
+</form>
+
+<div id="resultArea">
+    <h2 style="font-size: 2.5em; color: var(--primary-blue);">您的感知能量藍圖</h2>
+    <div id="chartBox" style="max-width: 500px; margin: 50px auto;"></div>
+    <div id="resultText" style="font-size: 1.3em; max-width: 700px; margin: auto; line-height: 1.8;"></div>
+</div>
+
+<script>
+    const questions = [
+        { q: "當您規劃一次長途旅行時，您腦海中最先浮現的是：", options: ["目的地壯麗的風景與色彩", "聽朋友描述當地的風土人情", "想像在那裡放鬆身心的舒適感", "對當地獨特美食香氣的嚮往"], codes: ['A','B','C','D'] },
+        { q: "與人初次見面，您最容易記住：", options: ["對方的長相、穿著與眼神", "對方的聲音特點或說話語氣", "與對方相處時帶給您的感覺", "對方散發的氣味或整體氣息"], codes: ['A','B','C','D'] },
+        { q: "當您在專注做一件事時，最怕被打擾的是：", options: ["視線內有東西晃動", "突然出現刺耳或不和諧的雜音", "身體被觸碰或坐姿不舒服", "出現強烈或突兀的異味"], codes: ['A','B','C','D'] }
+    ];
+
+    const content = document.getElementById('quizContent');
+    for(let i=0; i<30; i++) {
+        const d = questions[i % questions.length];
+        content.innerHTML += `
+            <div class="question-page" id="p${i}">
+                <div class="card">
+                    <div class="q-text">Q${i+1}. ${d.q}</div>
+                    <div class="options-list">
+                        ${d.options.map((o, idx) => `
+                            <label class="opt-btn">
+                                <input type="radio" name="q${i}" value="${d.codes[idx]}" onchange="nextPage(${i})">
+                                <span><b>${d.codes[idx]}.</b> ${o}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function nextPage(idx) {
+        const checked = document.querySelectorAll('input:checked').length;
+        document.getElementById('current-p').innerText = checked;
+        document.getElementById('fill-p').style.width = (checked / 30 * 100) + "%";
+
+        const target = document.getElementById('p' + (idx + 1)) || document.querySelector('.footer-page');
+        setTimeout(() => {
+            target.scrollIntoView({ behavior: 'smooth' });
+        }, 400);
+
+        if(checked === 30) {
+            document.getElementById('goBtn').disabled = false;
+        }
+    }
+
+    function showResult() {
+        document.getElementById('quizForm').style.display = 'none';
+        document.querySelector('.progress-fixed').style.display = 'none';
+        document.getElementById('resultArea').style.display = 'block';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.getElementById('resultText').innerHTML = "正在分析您的感官偏好，請稍候...";
+    }
+</script>
+
+</body>
+</html>
